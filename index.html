@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Attendance | Smart Attendance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-blue-600 text-white p-4 text-xl font-semibold">
+    Student Attendance Portal
+  </header>
+
+  <!-- Main -->
+  <main class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+
+    <!-- Camera Section -->
+    <div class="bg-white rounded-xl shadow p-6">
+      <h2 class="text-lg font-bold mb-4">Live Face Capture</h2>
+
+      <video id="video" autoplay class="w-full rounded-lg border"></video>
+
+      <p class="text-sm text-gray-500 mt-2">
+        Please look into the camera and blink once
+      </p>
+
+      <button 
+        onclick="captureFace()"
+        class="mt-4 w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-semibold">
+        📸 Capture & Verify Face
+      </button>
+    </div>
+
+    <!-- Status Section -->
+    <div class="bg-white rounded-xl shadow p-6">
+      <h2 class="text-lg font-bold mb-4">Attendance Status</h2>
+
+      <div class="space-y-3 text-lg">
+        <p>
+          👤 Face Status: 
+          <span id="faceStatus" class="text-yellow-600 font-semibold">Pending</span>
+        </p>
+
+        <p>
+          📍 Proximity Status: 
+          <span class="text-green-600 font-semibold">Near</span>
+        </p>
+
+        <p>
+          ⏱ Attendance Window: 
+          <span class="text-green-600 font-semibold">Active</span>
+        </p>
+      </div>
+
+      <button 
+        class="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-semibold">
+        ✅ Submit Attendance
+      </button>
+
+      <p class="text-sm text-gray-500 mt-3">
+        Attendance is subject to teacher approval
+      </p>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center text-gray-500 text-sm py-4">
+    © 2026 Smart Cloud-Based Attendance System
+  </footer>
+
+    <script>
+    let attendanceSession = true; // controlled by teacher (backend later)
+    let bluetoothStrength = -55;  // simulated RSSI value
+
+    // Start Camera
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => {
+        document.getElementById('video').srcObject = stream;
+        })
+        .catch(() => {
+        alert("Camera access denied");
+        });
+
+    function checkProximity() {
+        if (attendanceSession === true) {
+        if (bluetoothStrength >= -70) {
+            return "NEAR";
+        } else {
+            return "FAR";
+        }
+        }
+        return "SESSION_INACTIVE";
+    }
+
+    function captureFace() {
+        let proximity = checkProximity();
+
+        if (proximity === "NEAR") {
+        document.getElementById("faceStatus").innerText = "Verified";
+        document.getElementById("faceStatus").className = "text-green-600 font-semibold";
+        alert("Face verified and proximity confirmed");
+        } else {
+        alert("You are not inside the classroom");
+        }
+    }
+    </script>
+
+    <script>
+    let livenessPassed = false;
+
+    function startLivenessCheck() {
+        alert("Please blink your eyes and slightly move your head");
+
+        // Simulated liveness success after few seconds
+        setTimeout(() => {
+        livenessPassed = true;
+        alert("Liveness check successful");
+        }, 3000);
+    }
+
+    function captureFace() {
+        let proximity = checkProximity();
+
+        if (proximity !== "NEAR") {
+        alert("You are not near the teacher. Attendance blocked.");
+        return;
+        }
+
+        startLivenessCheck();
+
+        setTimeout(() => {
+        if (livenessPassed) {
+            document.getElementById("faceStatus").innerText = "Live & Verified";
+            document.getElementById("faceStatus").className =
+            "text-green-600 font-semibold";
+            alert("Face verified with liveness. Ready to submit attendance.");
+        } else {
+            alert("Liveness check failed");
+        }
+        }, 3500);
+    }
+    </script>
+
+
+</body>
+</html>
